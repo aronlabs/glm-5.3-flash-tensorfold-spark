@@ -1,0 +1,52 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "dgx-spark/GLM-5.3-Flash",
+  "compaction": {
+    "auto": true
+  },
+  "tool_output": {
+    "max_lines": 200,
+    "max_bytes": 16384
+  },
+  "providers": {
+    "dgx-spark": {
+      "name": "DGX Spark (TensorFold)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "compatibility": {
+        "supportsPromptCacheKey": true
+      },
+      "settings": {
+        "baseURL": "http://<SPARK_IP>:8888/v1",
+        "apiKey": "spark-local",
+        "timeout": 600000
+      },
+      "models": {
+        "GLM-5.3-Flash": {
+          "name": "GLM-5.3-Flash EXL3 (DGX Spark)",
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "settings": {
+            "reasoningEffort": "high"
+          },
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"],
+            "temperature": true
+          },
+          "variants": [
+            { "id": "low", "settings": { "reasoningEffort": "low" } },
+            { "id": "high", "settings": { "reasoningEffort": "high" } },
+            { "id": "max", "settings": { "reasoningEffort": "max" } },
+            { "id": "off", "settings": { "reasoningEffort": "none" } }
+          ],
+          "limit": {
+            "context": 786432,
+            "output": 32768
+          }
+        }
+      }
+    }
+  }
+}

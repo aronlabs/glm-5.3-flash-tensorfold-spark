@@ -1,0 +1,29 @@
+# Sanitized excerpt from ~/.omp/agent/config.yml
+modelRoles:
+  default: dgx-spark/GLM-5.3-Flash:high
+  plan: dgx-spark/GLM-5.3-Flash:high
+  advisor: dgx-spark/GLM-5.3-Flash:high
+  vision: dgx-spark/GLM-5.3-Flash:high
+  worker: dgx-spark/GLM-5.3-Flash:high
+  fast_worker: dgx-spark/GLM-5.3-Flash:low
+  smol: dgx-spark/GLM-5.3-Flash:off
+  tiny: dgx-spark/GLM-5.3-Flash:off
+  commit: dgx-spark/GLM-5.3-Flash:off
+  judge: dgx-spark/GLM-5.3-Flash:off
+  judge_deep: dgx-spark/GLM-5.3-Flash:xhigh
+  slow: dgx-spark/GLM-5.3-Flash:xhigh
+  scout_cloud: openrouter/deepseek/deepseek-v4.1-flash-1017:high
+
+defaultThinkingLevel: auto
+
+task:
+  maxConcurrency: 4 # matches PARALLEL=4 on single DGX Spark
+
+providers:
+  streamIdleTimeoutSeconds: 900
+
+retry:
+  modelFallback: true
+  fallbackChains:
+    dgx-spark/*:
+      - openrouter/deepseek/deepseek-v4.1-flash-1017

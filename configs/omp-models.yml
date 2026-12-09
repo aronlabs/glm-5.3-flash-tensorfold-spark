@@ -1,0 +1,30 @@
+# Sanitized excerpt from ~/.omp/agent/models.yml
+# Replace <SPARK_IP> with your DGX Spark IP or hostname.
+providers:
+  dgx-spark:
+    baseUrl: http://<SPARK_IP>:8888/v1
+    auth: none
+    api: openai-completions
+    models:
+      - id: GLM-5.3-Flash
+        name: GLM-5.3-Flash EXL3 2.33bpw (DGX Spark, TensorFold, DFlash2)
+        contextWindow: 786432
+        maxTokens: 32768
+        reasoning: true
+        input: [text, image]
+        thinking:
+          mode: effort
+          efforts: [minimal, low, medium, high, xhigh]
+          defaultLevel: high
+          requiresEffort: false
+        compat:
+          thinkingFormat: qwen-chat-template
+          qwenTemplateReasoningEffort: true
+          reasoningDisableMode: qwen-template-false
+          reasoningEffortMap:
+            minimal: low
+            low: low
+            medium: high
+            high: high
+            xhigh: max
+            max: max

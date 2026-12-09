@@ -1,0 +1,63 @@
+# Sanitized excerpt from ~/.dsh/profiles/{web,headless}/cordis.patch.yml
+# Replace <SPARK_IP> with your DGX Spark IP or hostname.
+# Set DGX_SPARK_API_KEY=none in ~/.config/dsh/dsh.env (TensorFold ignores it).
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      dgx-spark:
+        displayName: DGX Spark
+        api: openai-completions
+        baseURL: http://<SPARK_IP>:8888/v1
+        apiKeyEnv: DGX_SPARK_API_KEY
+        models:
+          - id: GLM-5.3-Flash
+            name: GLM-5.3-Flash EXL3 (TensorFold+DFlash2)
+            contextWindow: 786432
+            maxTokens: 32768
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              minimal: low
+              low: low
+              medium: high
+              high: high
+              xhigh: max
+              max: max
+            compat:
+              thinkingFormat: chat-template
+              chatTemplateKwargs:
+                enable_thinking:
+                  $var: thinking.enabled
+                reasoning_effort:
+                  $var: thinking.effort
+                  omitWhenOff: true
+        defaultContextWindow: 786432
+        defaultMaxTokens: 32768
+        defaultInput:
+          - text
+          - image
+        streamIdleTimeoutMs: 600000
+        maxRequestImageBytes: 20971520
+
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: dgx-spark
+    model: GLM-5.3-Flash
+    reasoningEffort: high
+
+- id: subagent
+  name: "@deepseek-ai/dsh-subagent"
+  config:
+    maxActiveSubagents: 4 # matches PARALLEL=4 on single DGX Spark
+
+- id: compaction-basic
+  name: "@deepseek-ai/dsh-compaction-basic"
+  disabled: false
+  config:
+    modelPolicies:
+      - provider: dgx-spark
+        model: GLM-5.3-Flash
+        thresholdRatio: 0.60 # ~472K of 786,432 ctx
